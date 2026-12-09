@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="scope" aria-hidden="true"><span class="sweep"></span><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span></div>
+    <div>
+      <h1>Token Launch Radar</h1>
+      <p class="sub">Protocols that record no token, ranked by what a token would be worth if it launched against today's record — and how to farm each one.</p>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<section class="panel model">
+  <div class="model-head">
+    <h2>How the implied value is built</h2>
+    <button class="ghost" id="modelToggle" type="button">Category multiples</button>
+  </div>
+  <p class="formula">implied value = TVL &times; category multiple &times; capture &times; growth &times; maturity &times; breadth</p>
+  <div class="factors">
+    <div><strong>Category multiple</strong><span>Median mcap/TVL of same-category protocols whose token already trades, shrunk toward the global median so a single comp cannot shout.</span></div>
+    <div><strong>Capture</strong><span>Share of TVL economics a token could claim. Curators and allocators route other protocols' deposits and earn fees, so their TVL is haircut; venues that own their flow are not.</span></div>
+    <div><strong>Growth</strong><span>7-day TVL change through a tanh squash: momentum counts, a one-week spike cannot double a valuation.</span></div>
+    <div><strong>Maturity</strong><span>Months tracked with no token recorded, log-scaled and capped: a long record is pent-up value, not proof of a launch.</span></div>
+    <div><strong>Breadth</strong><span>Chains the protocol runs on, log-scaled: distribution a future token could actually reach.</span></div>
+  </div>
+  <div id="compTable" class="comp-wrap" hidden></div>
+  <p class="fineprint">“Records no token” is DefiLlama's record in the sealed snapshot, not proof a token does not exist. Wrapped, staked and bridged products of traded tokens, bridges and CEXs are excluded. Implied value is this model's claim if the record stayed as it is — never a prediction that a token comes, and no farm plan promises an airdrop.</p>
+</section>
+
+<section class="panel controls" aria-label="Board controls">
+  <label class="search"><span>Search</span><input id="q" type="search" placeholder="Name, slug, category, chain…"></label>
+  <label><span>Category</span><select id="cat"></select></label>
+  <label><span>Chain</span><select id="chain"></select></label>
+  <label><span>Min TVL</span><select id="minTvl">
+    <option value="0">Any</option><option value="10000000">$10M+</option>
+    <option value="50000000">$50M+ (watchlist floor)</option><option value="250000000">$250M+</option>
+    <option value="1000000000">$1B+</option>
+  </select></label>
+  <label><span>Sort by</span><select id="sort">
+    <option value="implied">Implied value</option><option value="score">Radar score</option>
+    <option value="tvl">TVL</option><option value="growth">7-day growth</option>
+    <option value="age">Months tracked</option><option value="multiple">Category multiple</option>
+  </select></label>
+  <label class="check"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+  <label class="check"><input id="risingOnly" type="checkbox"> Rising 7d</label>
+  <button class="ghost" id="reset" type="button">Reset</button>
+</section>
+
+<div class="layout">
+  <main class="panel board-panel">
+    <div class="board-head">
+      <h2 id="boardTitle">The board</h2>
+      <span id="boardCount" class="count"></span>
+    </div>
+    <div class="table-wrap">
+      <table id="board">
+        <thead><tr>
+          <th data-sort="implied">#</th><th>Protocol</th><th data-sort="implied">Implied value</th>
+          <th data-sort="tvl">TVL</th><th data-sort="growth">7d</th><th data-sort="multiple">Multiple</th>
+          <th data-sort="score">Radar</th><th>Farm</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="fineprint" id="empty" hidden>No protocol matches those filters. Loosen the search or reset.</p>
+  </main>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>Implied value by category</h2>
+      <div id="catChart"></div>
+    </section>
+    <section class="panel">
+      <h2>Fastest risers</h2>
+      <ol id="risers" class="mini"></ol>
+    </section>
+    <section class="panel">
+      <h2>Longest without a token</h2>
+      <ol id="oldest" class="mini"></ol>
+    </section>
+    <section class="panel" id="comparePanel" hidden>
+      <h2>Compare</h2>
+      <div id="compare"></div>
+      <button class="ghost" id="clearCompare" type="button">Clear compare</button>
+    </section>
+  </aside>
+</div>
+
+<div class="drawer-backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Protocol detail">
+  <button class="close" id="closeDrawer" type="button" aria-label="Close detail">×</button>
+  <div id="detail"></div>
+</aside>
+
+<footer>
+  <p id="footSource"></p>
+  <p>Built from the sealed snapshot alone; this page makes no network requests. Farming costs time and capital and can lose both — verify every protocol from its official channels before depositing.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
